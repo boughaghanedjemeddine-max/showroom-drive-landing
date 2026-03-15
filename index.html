@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Showroom Drive - نظام إدارة معارض السيارات</title>
+  <meta name="description" content="Showroom Drive - نظام متكامل لإدارة معارض السيارات. إدارة المخزون، المبيعات، الاستيراد، والعملاء في مكان واحد." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════════════════════════
+       RESET & BASE
+       ═══════════════════════════════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1340a8;
+      --primary-light: #e8effc;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --dark: #0f172a;
+      --dark-2: #1e293b;
+      --gray-1: #334155;
+      --gray-2: #64748b;
+      --gray-3: #94a3b8;
+      --gray-4: #cbd5e1;
+      --gray-5: #e2e8f0;
+      --gray-6: #f1f5f9;
+      --white: #ffffff;
+      --success: #10b981;
+      --gradient-1: linear-gradient(135deg, #1a56db 0%, #7c3aed 100%);
+      --gradient-2: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1);
+      --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
+      --shadow-2xl: 0 25px 50px -12px rgba(0,0,0,.25);
+      --radius: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Tajawal', 'Inter', sans-serif;
+      color: var(--dark);
+      background: var(--white);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    [dir="ltr"] body { font-family: 'Inter', 'Tajawal', sans-serif; }
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       UTILITY
+       ═══════════════════════════════════════════════════════════════════ */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 100px 0; }
+    .section-label {
+      display: inline-block;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 6px 18px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      font-size: 1.1rem;
+      color: var(--gray-2);
+      max-width: 640px;
+    }
+    .text-center { text-align: center; }
+    .mx-auto { margin-inline: auto; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 100px;
+      border: none;
+      cursor: pointer;
+      transition: all .3s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--gradient-1);
+      color: var(--white);
+      box-shadow: 0 4px 14px rgba(26,86,219,.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(26,86,219,.5);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-outline:hover {
+      background: var(--primary);
+      color: var(--white);
+    }
+    .btn-whatsapp {
+      background: #25d366;
+      color: var(--white);
+      box-shadow: 0 4px 14px rgba(37,211,102,.4);
+    }
+    .btn-whatsapp:hover {
+      background: #1fb855;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(37,211,102,.5);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       LANGUAGE SWITCHER
+       ═══════════════════════════════════════════════════════════════════ */
+    .lang-switch {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,.15);
+      padding: 4px;
+      border-radius: 100px;
+      backdrop-filter: blur(4px);
+    }
+    .lang-btn {
+      font-family: inherit;
+      font-size: .8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all .25s;
+      background: transparent;
+      color: var(--gray-3);
+    }
+    .lang-btn.active {
+      background: var(--white);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .scrolled .lang-btn.active {
+      background: var(--primary-light);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       NAVBAR
+       ═══════════════════════════════════════════════════════════════════ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      inset-inline: 0;
+      z-index: 1000;
+      padding: 20px 0;
+      transition: all .35s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(12px);
+      padding: 12px 0;
+      box-shadow: var(--shadow-md);
+    }
+    .navbar .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--white);
+      transition: color .3s;
+    }
+    .scrolled .nav-logo { color: var(--dark); }
+    .nav-logo svg { width: 36px; height: 36px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-links a {
+      font-size: .95rem;
+      font-weight: 500;
+      color: rgba(255,255,255,.8);
+      transition: color .3s;
+    }
+    .scrolled .nav-links a { color: var(--gray-2); }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .nav-cta {
+      font-size: .9rem;
+      padding: 10px 24px;
+    }
+    .scrolled .nav-cta.btn-primary {
+      background: var(--gradient-1);
+    }
+    /* Mobile menu */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .menu-toggle span {
+      width: 24px;
+      height: 2.5px;
+      background: var(--white);
+      border-radius: 4px;
+      transition: all .3s;
+    }
+    .scrolled .menu-toggle span { background: var(--dark); }
+
+    @media (max-width: 900px) {
+      .menu-toggle { display: flex; }
+      .nav-links, .nav-right .nav-cta, .nav-right .lang-switch {
+        display: none;
+      }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        inset-inline: 0;
+        background: var(--white);
+        padding: 24px;
+        box-shadow: var(--shadow-xl);
+        border-radius: 0 0 var(--radius) var(--radius);
+        gap: 16px;
+      }
+      .nav-links.open a { color: var(--dark) !important; }
+      .mobile-extras {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .mobile-extras .lang-switch { justify-content: center; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       HERO
+       ═══════════════════════════════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: var(--gradient-2);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(26,86,219,.25) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 30% 70%, rgba(124,58,237,.15) 0%, transparent 60%);
+    }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero .container {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      padding-top: 100px;
+      padding-bottom: 60px;
+    }
+    .hero-content { color: var(--white); }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      padding: 8px 18px;
+      border-radius: 100px;
+      font-size: .85rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 28px;
+      backdrop-filter: blur(4px);
+    }
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .hero-title .highlight {
+      background: linear-gradient(135deg, var(--accent) 0%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      font-size: 1.15rem;
+      color: rgba(255,255,255,.7);
+      margin-bottom: 36px;
+      max-width: 520px;
+      line-height: 1.8;
+    }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 48px; }
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .stat-item h3 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-item p {
+      font-size: .85rem;
+      color: rgba(255,255,255,.55);
+      margin-top: 4px;
+    }
+    /* Hero visual */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .hero-mockup {
+      width: 100%;
+      max-width: 560px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-2xl);
+      border: 1px solid rgba(255,255,255,.1);
+      background: var(--dark-2);
+    }
+    .mockup-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: rgba(0,0,0,.3);
+    }
+    .mockup-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .mockup-dot:nth-child(1) { background: #ff5f57; }
+    .mockup-dot:nth-child(2) { background: #febc2e; }
+    .mockup-dot:nth-child(3) { background: #28c840; }
+    .mockup-body {
+      padding: 24px;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mock-row {
+      display: flex;
+      gap: 12px;
+    }
+    .mock-card {
+      flex: 1;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .mock-card h4 {
+      font-size: .75rem;
+      color: var(--gray-3);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .mock-card .mock-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .mock-card .mock-value.green { color: var(--success); }
+    .mock-card .mock-value.gold { color: var(--accent); }
+    .mock-table {
+      width: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .mock-thead {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      padding: 10px 14px;
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--gray-3);
+      background: rgba(255,255,255,.06);
+    }
+    .mock-trow {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      padding: 10px 14px;
+      font-size: .75rem;
+      color: rgba(255,255,255,.7);
+      border-top: 1px solid rgba(255,255,255,.06);
+    }
+    .mock-status {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: .65rem;
+      font-weight: 600;
+    }
+    .mock-status.available { background: rgba(16,185,129,.15); color: #34d399; }
+    .mock-status.sold { background: rgba(239,68,68,.15); color: #f87171; }
+    .mock-status.reserved { background: rgba(245,158,11,.15); color: #fbbf24; }
+    .glow-orb {
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .4;
+      pointer-events: none;
+    }
+    .glow-1 { background: var(--primary); top: -50px; inset-inline-end: -60px; }
+    .glow-2 { background: #7c3aed; bottom: -80px; inset-inline-start: -40px; }
+
+    @media (max-width: 900px) {
+      .hero .container { grid-template-columns: 1fr; text-align: center; }
+      .hero-desc { margin-inline: auto; }
+      .hero-buttons { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { margin-top: 40px; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       FEATURES
+       ═══════════════════════════════════════════════════════════════════ */
+    .features { background: var(--gray-6); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .feature-card {
+      background: var(--white);
+      padding: 36px 28px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-5);
+      transition: all .35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline-start: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--gradient-1);
+      opacity: 0;
+      transition: opacity .35s;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-xl);
+      border-color: transparent;
+    }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 56px; height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-light);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+    .feature-icon svg { width: 28px; height: 28px; }
+    .feature-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .feature-card p {
+      font-size: .95rem;
+      color: var(--gray-2);
+      line-height: 1.7;
+    }
+    @media (max-width: 900px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       HOW IT WORKS
+       ═══════════════════════════════════════════════════════════════════ */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+      margin-top: 56px;
+      position: relative;
+    }
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 44px;
+      inset-inline-start: 10%;
+      width: 80%;
+      height: 2px;
+      background: var(--gray-5);
+    }
+    .step-item { text-align: center; position: relative; }
+    .step-number {
+      width: 56px; height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      background: var(--gradient-1);
+      color: var(--white);
+      font-size: 1.3rem;
+      font-weight: 800;
+      border-radius: 50%;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 14px rgba(26,86,219,.3);
+    }
+    .step-item h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .step-item p {
+      font-size: .9rem;
+      color: var(--gray-2);
+    }
+    @media (max-width: 900px) {
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .steps-grid::before { display: none; }
+    }
+    @media (max-width: 550px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       WHY US / ADVANTAGES
+       ═══════════════════════════════════════════════════════════════════ */
+    .advantages { background: var(--gray-6); }
+    .adv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .adv-card {
+      display: flex;
+      gap: 18px;
+      background: var(--white);
+      padding: 28px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-5);
+      transition: all .3s;
+    }
+    .adv-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .adv-icon {
+      flex-shrink: 0;
+      width: 48px; height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-light);
+      border-radius: var(--radius);
+      color: var(--primary);
+    }
+    .adv-icon svg { width: 24px; height: 24px; }
+    .adv-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .adv-card p { font-size: .9rem; color: var(--gray-2); line-height: 1.7; }
+    @media (max-width: 700px) {
+      .adv-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       PRICING / CTA
+       ═══════════════════════════════════════════════════════════════════ */
+    .cta-section {
+      background: var(--gradient-2);
+      color: var(--white);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 50% 0%, rgba(26,86,219,.2), transparent),
+        radial-gradient(ellipse 50% 50% at 50% 100%, rgba(124,58,237,.15), transparent);
+    }
+    .cta-section .container { position: relative; z-index: 2; }
+    .cta-section .section-title { color: var(--white); }
+    .cta-section .section-desc {
+      color: rgba(255,255,255,.65);
+      margin: 0 auto 40px;
+    }
+    .cta-buttons { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════════════════════════════ */
+    .footer {
+      background: var(--dark);
+      color: rgba(255,255,255,.6);
+      padding: 60px 0 30px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 48px;
+    }
+    .footer-brand .nav-logo { margin-bottom: 16px; }
+    .footer-brand p {
+      font-size: .9rem;
+      line-height: 1.8;
+      max-width: 340px;
+    }
+    .footer-col h4 {
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .footer-col a {
+      display: block;
+      font-size: .9rem;
+      color: rgba(255,255,255,.55);
+      padding: 6px 0;
+      transition: color .25s;
+    }
+    .footer-col a:hover { color: var(--accent); }
+    .footer-social {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .footer-social a {
+      width: 40px; height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+      transition: all .3s;
+    }
+    .footer-social a:hover { background: var(--primary); color: var(--white); }
+    .footer-social a svg { width: 18px; height: 18px; }
+    .footer-bottom {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,.1);
+      text-align: center;
+      font-size: .85rem;
+    }
+    @media (max-width: 700px) {
+      .footer-grid { grid-template-columns: 1fr; text-align: center; }
+      .footer-brand p { margin-inline: auto; }
+      .footer-social { justify-content: center; }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       WHATSAPP FLOATING BUTTON
+       ═══════════════════════════════════════════════════════════════════ */
+    .wa-float {
+      position: fixed;
+      bottom: 28px;
+      inset-inline-end: 28px;
+      z-index: 999;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: #25d366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(37,211,102,.45);
+      transition: transform .3s;
+      animation: pulse-wa 2s infinite;
+    }
+    .wa-float:hover { transform: scale(1.1); }
+    .wa-float svg { width: 32px; height: 32px; fill: white; }
+    @keyframes pulse-wa {
+      0%, 100% { box-shadow: 0 6px 20px rgba(37,211,102,.45); }
+      50% { box-shadow: 0 6px 30px rgba(37,211,102,.7); }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       ANIMATIONS
+       ═══════════════════════════════════════════════════════════════════ */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════
+       SCREENSHOTS CAROUSEL
+       ═══════════════════════════════════════════════════════════════════ */
+    .screenshots { background: var(--white); }
+    .screenshots-track {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 24px 0 32px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .screenshots-track::-webkit-scrollbar { display: none; }
+    .screenshot-item {
+      flex: 0 0 340px;
+      scroll-snap-align: start;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--gray-6);
+      border: 1px solid var(--gray-5);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .screenshot-item:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-xl);
+    }
+    .screenshot-placeholder {
+      width: 100%;
+      aspect-ratio: 16/10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--gradient-2);
+      color: rgba(255,255,255,.5);
+      font-size: .85rem;
+      gap: 8px;
+    }
+    .screenshot-placeholder svg { width: 40px; height: 40px; opacity: .5; }
+    .screenshot-caption {
+      padding: 16px 20px;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ═══════ WHATSAPP FLOAT ═══════ -->
+<a href="https://wa.me/213558088314?text=" class="wa-float" id="waFloat" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- ═══════ NAVBAR ═══════ -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="#" class="nav-logo">
+      <svg viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="8" fill="url(#logoGrad)"/>
+        <path d="M10 18c0-4.418 3.582-8 8-8s8 3.582 8 8-3.582 8-8 8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="18" cy="18" r="3" fill="white"/>
+        <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#1a56db"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+      </svg>
+      Showroom Drive
+    </a>
+
+    <div class="nav-links" id="navLinks">
+      <a href="#features" data-i18n="nav_features">الميزات</a>
+      <a href="#how" data-i18n="nav_how">كيف يعمل</a>
+      <a href="#why" data-i18n="nav_why">لماذا نحن</a>
+      <a href="#contact" data-i18n="nav_contact">تواصل معنا</a>
+      <!-- mobile extras -->
+      <div class="mobile-extras">
+        <div class="lang-switch">
+          <button class="lang-btn active" data-lang="ar">عربي</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="https://wa.me/213558088314?text=" class="btn btn-whatsapp nav-cta" target="_blank" rel="noopener" data-i18n="nav_cta" id="mobileCta">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          اطلب الآن
+        </a>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="ar">عربي</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <a href="https://wa.me/213558088314?text=" class="btn btn-whatsapp nav-cta" target="_blank" rel="noopener" data-i18n="nav_cta" id="desktopCta">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        اطلب الآن
+      </a>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-content fade-up">
+      <div class="hero-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span data-i18n="hero_badge">نظام متكامل لإدارة المعارض</span>
+      </div>
+      <h1 class="hero-title">
+        <span data-i18n="hero_title_1">أدِر معرضك</span><br/>
+        <span class="highlight" data-i18n="hero_title_2">بذكاء واحترافية</span>
+      </h1>
+      <p class="hero-desc" data-i18n="hero_desc">
+        Showroom Drive هو الحل المتكامل لأصحاب معارض السيارات. نظام سطح مكتب احترافي يُسهّل إدارة المخزون، المبيعات، طلبات الاستيراد، والعملاء — كل شيء في مكان واحد وبدون إنترنت.
+      </p>
+      <div class="hero-buttons">
+        <a href="https://wa.me/213558088314?text=" class="btn btn-whatsapp" target="_blank" rel="noopener" data-i18n="hero_cta_1" id="heroCta">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          اطلب التطبيق الآن
+        </a>
+        <a href="#features" class="btn btn-outline" style="border-color:rgba(255,255,255,.3);color:var(--white)" data-i18n="hero_cta_2">اكتشف الميزات</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <h3 data-i18n="stat_1_val">100%</h3>
+          <p data-i18n="stat_1_label">يعمل بدون إنترنت</p>
+        </div>
+        <div class="stat-item">
+          <h3 data-i18n="stat_2_val">6+</h3>
+          <p data-i18n="stat_2_label">وحدات إدارة متكاملة</p>
+        </div>
+        <div class="stat-item">
+          <h3 data-i18n="stat_3_val">3</h3>
+          <p data-i18n="stat_3_label">لغات مدعومة</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual fade-up" style="transition-delay:.2s">
+      <div class="glow-orb glow-1"></div>
+      <div class="glow-orb glow-2"></div>
+      <div class="hero-mockup">
+        <div class="mockup-bar">
+          <span class="mockup-dot"></span>
+          <span class="mockup-dot"></span>
+          <span class="mockup-dot"></span>
+        </div>
+        <div class="mockup-body">
+          <div class="mock-row">
+            <div class="mock-card">
+              <h4 data-i18n="mock_cars">السيارات</h4>
+              <div class="mock-value gold">24</div>
+            </div>
+            <div class="mock-card">
+              <h4 data-i18n="mock_sales">المبيعات</h4>
+              <div class="mock-value green">18</div>
+            </div>
+            <div class="mock-card">
+              <h4 data-i18n="mock_revenue">الإيرادات</h4>
+              <div class="mock-value">₹ 2.4M</div>
+            </div>
+          </div>
+          <div class="mock-table">
+            <div class="mock-thead">
+              <span data-i18n="mock_th_car">السيارة</span>
+              <span data-i18n="mock_th_year">السنة</span>
+              <span data-i18n="mock_th_price">السعر</span>
+              <span data-i18n="mock_th_status">الحالة</span>
+            </div>
+            <div class="mock-trow">
+              <span>Toyota Hilux</span>
+              <span>2024</span>
+              <span>850M</span>
+              <span><span class="mock-status available" data-i18n="mock_available">متوفرة</span></span>
+            </div>
+            <div class="mock-trow">
+              <span>Hyundai Tucson</span>
+              <span>2023</span>
+              <span>620M</span>
+              <span><span class="mock-status sold" data-i18n="mock_sold">مباعة</span></span>
+            </div>
+            <div class="mock-trow">
+              <span>Kia Sportage</span>
+              <span>2024</span>
+              <span>710M</span>
+              <span><span class="mock-status reserved" data-i18n="mock_reserved">محجوزة</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FEATURES ═══════ -->
+<section class="section features" id="features">
+  <div class="container">
+    <div class="text-center fade-up">
+      <span class="section-label" data-i18n="feat_label">الميزات</span>
+      <h2 class="section-title" data-i18n="feat_title">كل ما تحتاجه لإدارة معرضك</h2>
+      <p class="section-desc mx-auto" data-i18n="feat_desc">مجموعة شاملة من الأدوات المصممة خصيصاً لتلبية احتياجات معارض السيارات في الجزائر والوطن العربي.</p>
+    </div>
+    <div class="features-grid">
+
+      <div class="feature-card fade-up">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5a2 2 0 01-2 2h-1M6 21a2 2 0 100-4 2 2 0 000 4zM18 21a2 2 0 100-4 2 2 0 000 4z"/></svg>
+        </div>
+        <h3 data-i18n="feat_1_title">إدارة المخزون</h3>
+        <p data-i18n="feat_1_desc">أضف وتتبع جميع سياراتك مع التفاصيل الكاملة: الماركة، الموديل، سنة الصنع، المحرك، نوع الوقود، ناقل الحركة، رقم الشاسي، الصور والأسعار.</p>
+      </div>
+
+      <div class="feature-card fade-up" style="transition-delay:.1s">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        </div>
+        <h3 data-i18n="feat_2_title">إدارة المبيعات</h3>
+        <p data-i18n="feat_2_desc">سجّل كل عملية بيع بالتفصيل مع بيانات العميل، طريقة الدفع، حالة الدفع والتسليم، العربون، المبلغ المتبقي، وهامش الربح لكل صفقة.</p>
+      </div>
+
+      <div class="feature-card fade-up" style="transition-delay:.2s">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 5.5L5 7l2.5-2.5M3.5 11.5L5 13l2.5-2.5M3.5 17.5L5 19l2.5-2.5M11 6h9M11 12h9M11 18h9"/></svg>
+        </div>
+        <h3 data-i18n="feat_3_title">طلبات الاستيراد</h3>
+        <p data-i18n="feat_3_desc">تتبع كامل لطلبات الاستيراد: الموّرد، ميناء المغادرة والوصول، شركة الشحن، رقم الحاوية، تكاليف الشحن والجمارك، وتاريخ الوصول المتوقع.</p>
+      </div>
+
+      <div class="feature-card fade-up">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <h3 data-i18n="feat_4_title">إدارة العملاء</h3>
+        <p data-i18n="feat_4_desc">قاعدة بيانات متكاملة للعملاء تتضمن الاسم، الهاتف، البريد، رقم الهوية، جواز السفر، العنوان، والملاحظات لمتابعة كل عميل.</p>
+      </div>
+
+      <div class="feature-card fade-up" style="transition-delay:.1s">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/></svg>
+        </div>
+        <h3 data-i18n="feat_5_title">لوحة تحكم ذكية</h3>
+        <p data-i18n="feat_5_desc">رسوم بيانية وإحصائيات فورية عن أداء المعرض: عدد السيارات، المبيعات، الإيرادات، سجل النشاطات، والإشعارات الذكية لمتابعة كل حركة.</p>
+      </div>
+
+      <div class="feature-card fade-up" style="transition-delay:.2s">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        </div>
+        <h3 data-i18n="feat_6_title">نسخ احتياطي وتصدير</h3>
+        <p data-i18n="feat_6_desc">احمِ بياناتك مع نظام نسخ احتياطي واستعادة كامل. صدّر تقاريرك إلى Excel بسهولة لمشاركتها أو طباعتها في أي وقت.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ HOW IT WORKS ═══════ -->
+<section class="section" id="how">
+  <div class="container">
+    <div class="text-center fade-up">
+      <span class="section-label" data-i18n="how_label">كيف يعمل</span>
+      <h2 class="section-title" data-i18n="how_title">ابدأ في 4 خطوات بسيطة</h2>
+      <p class="section-desc mx-auto" data-i18n="how_desc">عملية سهلة وسريعة للبدء في استخدام التطبيق وإدارة معرضك باحترافية.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-item fade-up">
+        <div class="step-number">1</div>
+        <h3 data-i18n="step_1_title">تواصل معنا</h3>
+        <p data-i18n="step_1_desc">راسلنا على واتساب لطلب التطبيق والحصول على عرض السعر.</p>
+      </div>
+      <div class="step-item fade-up" style="transition-delay:.1s">
+        <div class="step-number">2</div>
+        <h3 data-i18n="step_2_title">التثبيت</h3>
+        <p data-i18n="step_2_desc">نقوم بتثبيت التطبيق على جهازك وتفعيل الترخيص.</p>
+      </div>
+      <div class="step-item fade-up" style="transition-delay:.2s">
+        <div class="step-number">3</div>
+        <h3 data-i18n="step_3_title">إعداد المعرض</h3>
+        <p data-i18n="step_3_desc">أدخل بيانات معرضك وأضف سياراتك وعملاءك.</p>
+      </div>
+      <div class="step-item fade-up" style="transition-delay:.3s">
+        <div class="step-number">4</div>
+        <h3 data-i18n="step_4_title">ابدأ الإدارة</h3>
+        <p data-i18n="step_4_desc">استمتع بإدارة احترافية لمعرضك مع دعم فني مستمر.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ WHY US ═══════ -->
+<section class="section advantages" id="why">
+  <div class="container">
+    <div class="text-center fade-up">
+      <span class="section-label" data-i18n="why_label">لماذا نحن</span>
+      <h2 class="section-title" data-i18n="why_title">ما يميز Showroom Drive</h2>
+      <p class="section-desc mx-auto" data-i18n="why_desc">مصمم خصيصاً للسوق الجزائري والعربي بمعايير عالمية.</p>
+    </div>
+    <div class="adv-grid">
+
+      <div class="adv-card fade-up">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0114.08 0M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+        </div>
+        <div>
+          <h3 data-i18n="adv_1_title">يعمل بدون إنترنت</h3>
+          <p data-i18n="adv_1_desc">تطبيق سطح مكتب مستقل بالكامل. بياناتك مخزنة محلياً على جهازك بأمان تام دون الحاجة لأي اتصال بالإنترنت.</p>
+        </div>
+      </div>
+
+      <div class="adv-card fade-up" style="transition-delay:.1s">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        </div>
+        <div>
+          <h3 data-i18n="adv_2_title">أمان وخصوصية كاملة</h3>
+          <p data-i18n="adv_2_desc">بياناتك لا تغادر جهازك أبداً. نظام حماية بكلمة مرور مع تشفير قاعدة البيانات المحلية لضمان سرية معلوماتك.</p>
+        </div>
+      </div>
+
+      <div class="adv-card fade-up">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        </div>
+        <div>
+          <h3 data-i18n="adv_3_title">دعم 3 لغات</h3>
+          <p data-i18n="adv_3_desc">واجهة متعددة اللغات تدعم العربية والفرنسية والإنجليزية مع دعم كامل للكتابة من اليمين لليسار (RTL).</p>
+        </div>
+      </div>
+
+      <div class="adv-card fade-up" style="transition-delay:.1s">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        </div>
+        <div>
+          <h3 data-i18n="adv_4_title">تقارير وتصدير Excel</h3>
+          <p data-i18n="adv_4_desc">صدّر بيانات السيارات والمبيعات والعملاء إلى ملفات Excel بنقرة واحدة. تقارير جاهزة للطباعة والمشاركة.</p>
+        </div>
+      </div>
+
+      <div class="adv-card fade-up">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5.5 8.5c.667-.667 2.5-1.5 6.5 0s5.833-.333 6.5-1"/><path d="M5.5 15.5c.667-.667 2.5-1.5 6.5 0s5.833-.333 6.5-1"/></svg>
+        </div>
+        <div>
+          <h3 data-i18n="adv_5_title">مصمم للسوق الجزائري</h3>
+          <p data-i18n="adv_5_desc">يأخذ بعين الاعتبار خصوصيات سوق السيارات في الجزائر: تكاليف الجمارك، الشحن، الاستيراد، والوثائق المطلوبة.</p>
+        </div>
+      </div>
+
+      <div class="adv-card fade-up" style="transition-delay:.1s">
+        <div class="adv-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+        </div>
+        <div>
+          <h3 data-i18n="adv_6_title">دعم فني مستمر</h3>
+          <p data-i18n="adv_6_desc">فريق دعم متاح عبر واتساب لمساعدتك في أي وقت. تحديثات دورية وتحسينات مستمرة بناءً على ملاحظاتكم.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ CTA ═══════ -->
+<section class="section cta-section" id="contact">
+  <div class="container fade-up">
+    <span class="section-label" style="background:rgba(255,255,255,.12);color:var(--accent)" data-i18n="cta_label">ابدأ الآن</span>
+    <h2 class="section-title" data-i18n="cta_title">جاهز لإدارة معرضك باحترافية؟</h2>
+    <p class="section-desc" data-i18n="cta_desc">تواصل معنا اليوم عبر واتساب للحصول على نسختك من Showroom Drive وابدأ في تحويل معرضك لتجربة إدارة رقمية متكاملة.</p>
+    <div class="cta-buttons">
+      <a href="https://wa.me/213558088314?text=" class="btn btn-whatsapp" target="_blank" rel="noopener" data-i18n="cta_btn_1" id="ctaBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        تواصل عبر واتساب
+      </a>
+      <a href="mailto:throne2026@gmail.com" class="btn btn-outline" style="border-color:rgba(255,255,255,.3);color:var(--white)" data-i18n="cta_btn_2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+        أرسل بريد إلكتروني
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FOOTER ═══════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">
+          <svg viewBox="0 0 36 36" fill="none" width="32" height="32">
+            <rect width="36" height="36" rx="8" fill="url(#logoGrad2)"/>
+            <path d="M10 18c0-4.418 3.582-8 8-8s8 3.582 8 8-3.582 8-8 8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="3" fill="white"/>
+            <defs><linearGradient id="logoGrad2" x1="0" y1="0" x2="36" y2="36"><stop stop-color="#1a56db"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+          </svg>
+          Showroom Drive
+        </a>
+        <p data-i18n="footer_desc">نظام إدارة معارض السيارات الأول في الجزائر. مصمم بعناية لتلبية احتياجات أصحاب المعارض.</p>
+        <div class="footer-social">
+          <a href="https://wa.me/213558088314" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </a>
+          <a href="mailto:throne2026@gmail.com" aria-label="Email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_links">روابط سريعة</h4>
+        <a href="#features" data-i18n="nav_features">الميزات</a>
+        <a href="#how" data-i18n="nav_how">كيف يعمل</a>
+        <a href="#why" data-i18n="nav_why">لماذا نحن</a>
+        <a href="#contact" data-i18n="nav_contact">تواصل معنا</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_contact">تواصل معنا</h4>
+        <a href="https://wa.me/213558088314" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline;vertical-align:middle;margin-inline-end:6px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
+          0558 088 314
+        </a>
+        <a href="mailto:throne2026@gmail.com">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-inline-end:6px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+          throne2026@gmail.com
+        </a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Showroom Drive. <span data-i18n="footer_rights">جميع الحقوق محفوظة.</span></p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════ JAVASCRIPT ═══════ -->
+<script>
+(function () {
+  'use strict';
+
+  // ── i18n Translations ──────────────────────────────────────────────
+  const translations = {
+    ar: {
+      nav_features: 'الميزات',
+      nav_how: 'كيف يعمل',
+      nav_why: 'لماذا نحن',
+      nav_contact: 'تواصل معنا',
+      nav_cta: 'اطلب الآن',
+      hero_badge: 'نظام متكامل لإدارة المعارض',
+      hero_title_1: 'أدِر معرضك',
+      hero_title_2: 'بذكاء واحترافية',
+      hero_desc: 'Showroom Drive هو الحل المتكامل لأصحاب معارض السيارات. نظام سطح مكتب احترافي يُسهّل إدارة المخزون، المبيعات، طلبات الاستيراد، والعملاء — كل شيء في مكان واحد وبدون إنترنت.',
+      hero_cta_1: 'اطلب التطبيق الآن',
+      hero_cta_2: 'اكتشف الميزات',
+      stat_1_val: '100%',
+      stat_1_label: 'يعمل بدون إنترنت',
+      stat_2_val: '6+',
+      stat_2_label: 'وحدات إدارة متكاملة',
+      stat_3_val: '3',
+      stat_3_label: 'لغات مدعومة',
+      mock_cars: 'السيارات',
+      mock_sales: 'المبيعات',
+      mock_revenue: 'الإيرادات',
+      mock_th_car: 'السيارة',
+      mock_th_year: 'السنة',
+      mock_th_price: 'السعر',
+      mock_th_status: 'الحالة',
+      mock_available: 'متوفرة',
+      mock_sold: 'مباعة',
+      mock_reserved: 'محجوزة',
+      feat_label: 'الميزات',
+      feat_title: 'كل ما تحتاجه لإدارة معرضك',
+      feat_desc: 'مجموعة شاملة من الأدوات المصممة خصيصاً لتلبية احتياجات معارض السيارات في الجزائر والوطن العربي.',
+      feat_1_title: 'إدارة المخزون',
+      feat_1_desc: 'أضف وتتبع جميع سياراتك مع التفاصيل الكاملة: الماركة، الموديل، سنة الصنع، المحرك، نوع الوقود، ناقل الحركة، رقم الشاسي، الصور والأسعار.',
+      feat_2_title: 'إدارة المبيعات',
+      feat_2_desc: 'سجّل كل عملية بيع بالتفصيل مع بيانات العميل، طريقة الدفع، حالة الدفع والتسليم، العربون، المبلغ المتبقي، وهامش الربح لكل صفقة.',
+      feat_3_title: 'طلبات الاستيراد',
+      feat_3_desc: 'تتبع كامل لطلبات الاستيراد: الموّرد، ميناء المغادرة والوصول، شركة الشحن، رقم الحاوية، تكاليف الشحن والجمارك، وتاريخ الوصول المتوقع.',
+      feat_4_title: 'إدارة العملاء',
+      feat_4_desc: 'قاعدة بيانات متكاملة للعملاء تتضمن الاسم، الهاتف، البريد، رقم الهوية، جواز السفر، العنوان، والملاحظات لمتابعة كل عميل.',
+      feat_5_title: 'لوحة تحكم ذكية',
+      feat_5_desc: 'رسوم بيانية وإحصائيات فورية عن أداء المعرض: عدد السيارات، المبيعات، الإيرادات، سجل النشاطات، والإشعارات الذكية لمتابعة كل حركة.',
+      feat_6_title: 'نسخ احتياطي وتصدير',
+      feat_6_desc: 'احمِ بياناتك مع نظام نسخ احتياطي واستعادة كامل. صدّر تقاريرك إلى Excel بسهولة لمشاركتها أو طباعتها في أي وقت.',
+      how_label: 'كيف يعمل',
+      how_title: 'ابدأ في 4 خطوات بسيطة',
+      how_desc: 'عملية سهلة وسريعة للبدء في استخدام التطبيق وإدارة معرضك باحترافية.',
+      step_1_title: 'تواصل معنا',
+      step_1_desc: 'راسلنا على واتساب لطلب التطبيق والحصول على عرض السعر.',
+      step_2_title: 'التثبيت',
+      step_2_desc: 'نقوم بتثبيت التطبيق على جهازك وتفعيل الترخيص.',
+      step_3_title: 'إعداد المعرض',
+      step_3_desc: 'أدخل بيانات معرضك وأضف سياراتك وعملاءك.',
+      step_4_title: 'ابدأ الإدارة',
+      step_4_desc: 'استمتع بإدارة احترافية لمعرضك مع دعم فني مستمر.',
+      why_label: 'لماذا نحن',
+      why_title: 'ما يميز Showroom Drive',
+      why_desc: 'مصمم خصيصاً للسوق الجزائري والعربي بمعايير عالمية.',
+      adv_1_title: 'يعمل بدون إنترنت',
+      adv_1_desc: 'تطبيق سطح مكتب مستقل بالكامل. بياناتك مخزنة محلياً على جهازك بأمان تام دون الحاجة لأي اتصال بالإنترنت.',
+      adv_2_title: 'أمان وخصوصية كاملة',
+      adv_2_desc: 'بياناتك لا تغادر جهازك أبداً. نظام حماية بكلمة مرور مع تشفير قاعدة البيانات المحلية لضمان سرية معلوماتك.',
+      adv_3_title: 'دعم 3 لغات',
+      adv_3_desc: 'واجهة متعددة اللغات تدعم العربية والفرنسية والإنجليزية مع دعم كامل للكتابة من اليمين لليسار (RTL).',
+      adv_4_title: 'تقارير وتصدير Excel',
+      adv_4_desc: 'صدّر بيانات السيارات والمبيعات والعملاء إلى ملفات Excel بنقرة واحدة. تقارير جاهزة للطباعة والمشاركة.',
+      adv_5_title: 'مصمم للسوق الجزائري',
+      adv_5_desc: 'يأخذ بعين الاعتبار خصوصيات سوق السيارات في الجزائر: تكاليف الجمارك، الشحن، الاستيراد، والوثائق المطلوبة.',
+      adv_6_title: 'دعم فني مستمر',
+      adv_6_desc: 'فريق دعم متاح عبر واتساب لمساعدتك في أي وقت. تحديثات دورية وتحسينات مستمرة بناءً على ملاحظاتكم.',
+      cta_label: 'ابدأ الآن',
+      cta_title: 'جاهز لإدارة معرضك باحترافية؟',
+      cta_desc: 'تواصل معنا اليوم عبر واتساب للحصول على نسختك من Showroom Drive وابدأ في تحويل معرضك لتجربة إدارة رقمية متكاملة.',
+      cta_btn_1: 'تواصل عبر واتساب',
+      cta_btn_2: 'أرسل بريد إلكتروني',
+      footer_desc: 'نظام إدارة معارض السيارات الأول في الجزائر. مصمم بعناية لتلبية احتياجات أصحاب المعارض.',
+      footer_links: 'روابط سريعة',
+      footer_contact: 'تواصل معنا',
+      footer_rights: 'جميع الحقوق محفوظة.',
+      wa_msg: 'مرحباً، أنا مهتم بتطبيق Showroom Drive لإدارة معرضي. أرغب في الحصول على مزيد من المعلومات.',
+    },
+    fr: {
+      nav_features: 'Fonctionnalités',
+      nav_how: 'Comment ça marche',
+      nav_why: 'Pourquoi nous',
+      nav_contact: 'Contact',
+      nav_cta: 'Commander',
+      hero_badge: 'Système complet de gestion de showroom',
+      hero_title_1: 'Gérez votre showroom',
+      hero_title_2: 'avec intelligence',
+      hero_desc: 'Showroom Drive est la solution complète pour les propriétaires de showrooms automobiles. Une application de bureau professionnelle qui simplifie la gestion du stock, des ventes, des importations et des clients — tout en un, sans internet.',
+      hero_cta_1: 'Commander maintenant',
+      hero_cta_2: 'Découvrir les fonctionnalités',
+      stat_1_val: '100%',
+      stat_1_label: 'Fonctionne hors ligne',
+      stat_2_val: '6+',
+      stat_2_label: 'Modules de gestion',
+      stat_3_val: '3',
+      stat_3_label: 'Langues supportées',
+      mock_cars: 'Véhicules',
+      mock_sales: 'Ventes',
+      mock_revenue: 'Revenus',
+      mock_th_car: 'Véhicule',
+      mock_th_year: 'Année',
+      mock_th_price: 'Prix',
+      mock_th_status: 'Statut',
+      mock_available: 'Disponible',
+      mock_sold: 'Vendu',
+      mock_reserved: 'Réservé',
+      feat_label: 'Fonctionnalités',
+      feat_title: 'Tout ce dont vous avez besoin',
+      feat_desc: 'Un ensemble complet d\'outils conçus spécialement pour les showrooms automobiles en Algérie et dans le monde arabe.',
+      feat_1_title: 'Gestion du stock',
+      feat_1_desc: 'Ajoutez et suivez tous vos véhicules avec les détails complets : marque, modèle, année, moteur, carburant, transmission, numéro de châssis, photos et prix.',
+      feat_2_title: 'Gestion des ventes',
+      feat_2_desc: 'Enregistrez chaque vente en détail avec les données client, mode de paiement, statut, acompte, montant restant et marge bénéficiaire.',
+      feat_3_title: 'Commandes d\'importation',
+      feat_3_desc: 'Suivi complet des importations : fournisseur, ports de départ et d\'arrivée, transporteur, numéro de conteneur, frais de douane et d\'expédition.',
+      feat_4_title: 'Gestion des clients',
+      feat_4_desc: 'Base de données complète des clients incluant nom, téléphone, email, numéro d\'identité, passeport, adresse et notes de suivi.',
+      feat_5_title: 'Tableau de bord intelligent',
+      feat_5_desc: 'Graphiques et statistiques en temps réel : nombre de véhicules, ventes, revenus, journal d\'activité et notifications intelligentes.',
+      feat_6_title: 'Sauvegarde et export',
+      feat_6_desc: 'Protégez vos données avec un système de sauvegarde complet. Exportez vos rapports en Excel en un clic pour les partager ou les imprimer.',
+      how_label: 'Comment ça marche',
+      how_title: 'Commencez en 4 étapes simples',
+      how_desc: 'Un processus facile et rapide pour commencer à gérer votre showroom de manière professionnelle.',
+      step_1_title: 'Contactez-nous',
+      step_1_desc: 'Écrivez-nous sur WhatsApp pour commander et obtenir un devis.',
+      step_2_title: 'Installation',
+      step_2_desc: 'Nous installons l\'application sur votre machine et activons la licence.',
+      step_3_title: 'Configuration',
+      step_3_desc: 'Entrez les données de votre showroom, ajoutez vos véhicules et clients.',
+      step_4_title: 'Commencez',
+      step_4_desc: 'Profitez d\'une gestion professionnelle avec un support technique continu.',
+      why_label: 'Pourquoi nous',
+      why_title: 'Ce qui distingue Showroom Drive',
+      why_desc: 'Conçu spécialement pour le marché algérien et arabe avec des standards internationaux.',
+      adv_1_title: 'Fonctionne hors ligne',
+      adv_1_desc: 'Application de bureau totalement autonome. Vos données sont stockées localement en toute sécurité, sans connexion internet requise.',
+      adv_2_title: 'Sécurité et confidentialité',
+      adv_2_desc: 'Vos données ne quittent jamais votre appareil. Protection par mot de passe avec chiffrement de la base de données locale.',
+      adv_3_title: 'Support de 3 langues',
+      adv_3_desc: 'Interface multilingue supportant l\'arabe, le français et l\'anglais avec support complet RTL.',
+      adv_4_title: 'Rapports et export Excel',
+      adv_4_desc: 'Exportez les données des véhicules, ventes et clients en fichiers Excel en un clic. Rapports prêts pour l\'impression.',
+      adv_5_title: 'Conçu pour l\'Algérie',
+      adv_5_desc: 'Prend en compte les spécificités du marché automobile algérien : frais de douane, expédition, importation et documents requis.',
+      adv_6_title: 'Support technique continu',
+      adv_6_desc: 'Équipe de support disponible via WhatsApp à tout moment. Mises à jour régulières basées sur vos retours.',
+      cta_label: 'Commencez maintenant',
+      cta_title: 'Prêt à gérer votre showroom ?',
+      cta_desc: 'Contactez-nous aujourd\'hui via WhatsApp pour obtenir votre copie de Showroom Drive et transformez votre showroom en une expérience de gestion numérique complète.',
+      cta_btn_1: 'Contacter via WhatsApp',
+      cta_btn_2: 'Envoyer un email',
+      footer_desc: 'Le premier système de gestion de showrooms automobiles en Algérie. Conçu avec soin pour répondre aux besoins des propriétaires.',
+      footer_links: 'Liens rapides',
+      footer_contact: 'Contact',
+      footer_rights: 'Tous droits réservés.',
+      wa_msg: 'Bonjour, je suis intéressé par l\'application Showroom Drive pour gérer mon showroom. J\'aimerais avoir plus d\'informations.',
+    },
+    en: {
+      nav_features: 'Features',
+      nav_how: 'How It Works',
+      nav_why: 'Why Us',
+      nav_contact: 'Contact',
+      nav_cta: 'Order Now',
+      hero_badge: 'Complete Showroom Management System',
+      hero_title_1: 'Manage Your Showroom',
+      hero_title_2: 'Smartly & Professionally',
+      hero_desc: 'Showroom Drive is the complete solution for car showroom owners. A professional desktop application that simplifies inventory, sales, import orders, and customer management — all in one place, no internet required.',
+      hero_cta_1: 'Order Now',
+      hero_cta_2: 'Explore Features',
+      stat_1_val: '100%',
+      stat_1_label: 'Works Offline',
+      stat_2_val: '6+',
+      stat_2_label: 'Management Modules',
+      stat_3_val: '3',
+      stat_3_label: 'Languages Supported',
+      mock_cars: 'Cars',
+      mock_sales: 'Sales',
+      mock_revenue: 'Revenue',
+      mock_th_car: 'Car',
+      mock_th_year: 'Year',
+      mock_th_price: 'Price',
+      mock_th_status: 'Status',
+      mock_available: 'Available',
+      mock_sold: 'Sold',
+      mock_reserved: 'Reserved',
+      feat_label: 'Features',
+      feat_title: 'Everything You Need to Run Your Showroom',
+      feat_desc: 'A comprehensive set of tools designed specifically for car showrooms in Algeria and the Arab world.',
+      feat_1_title: 'Inventory Management',
+      feat_1_desc: 'Add and track all your cars with full details: make, model, year, engine, fuel type, transmission, chassis number, photos, and pricing.',
+      feat_2_title: 'Sales Management',
+      feat_2_desc: 'Record every sale in detail with customer data, payment method, payment and delivery status, deposit, remaining amount, and profit margin.',
+      feat_3_title: 'Import Orders',
+      feat_3_desc: 'Full tracking of import orders: supplier, departure and arrival ports, shipping company, container number, shipping and customs costs, and ETA.',
+      feat_4_title: 'Customer Management',
+      feat_4_desc: 'Complete customer database including name, phone, email, national ID, passport, address, and follow-up notes.',
+      feat_5_title: 'Smart Dashboard',
+      feat_5_desc: 'Real-time charts and statistics on showroom performance: car count, sales, revenue, activity logs, and smart notifications.',
+      feat_6_title: 'Backup & Export',
+      feat_6_desc: 'Protect your data with a full backup and restore system. Export reports to Excel easily for sharing or printing anytime.',
+      how_label: 'How It Works',
+      how_title: 'Get Started in 4 Simple Steps',
+      how_desc: 'An easy and fast process to start using the app and manage your showroom like a pro.',
+      step_1_title: 'Contact Us',
+      step_1_desc: 'Message us on WhatsApp to order the app and get a quote.',
+      step_2_title: 'Installation',
+      step_2_desc: 'We install the app on your machine and activate the license.',
+      step_3_title: 'Setup',
+      step_3_desc: 'Enter your showroom details and add your cars and customers.',
+      step_4_title: 'Start Managing',
+      step_4_desc: 'Enjoy professional showroom management with continuous support.',
+      why_label: 'Why Us',
+      why_title: 'What Makes Showroom Drive Different',
+      why_desc: 'Designed specifically for the Algerian and Arab market with global standards.',
+      adv_1_title: 'Works Offline',
+      adv_1_desc: 'Fully standalone desktop application. Your data is stored locally on your device with complete security — no internet connection needed.',
+      adv_2_title: 'Full Security & Privacy',
+      adv_2_desc: 'Your data never leaves your device. Password protection with local database encryption to ensure your information stays confidential.',
+      adv_3_title: '3 Languages Support',
+      adv_3_desc: 'Multilingual interface supporting Arabic, French, and English with full RTL (right-to-left) support.',
+      adv_4_title: 'Reports & Excel Export',
+      adv_4_desc: 'Export car, sales, and customer data to Excel files with one click. Reports ready for printing and sharing.',
+      adv_5_title: 'Built for Algeria',
+      adv_5_desc: 'Takes into account the specifics of the Algerian car market: customs costs, shipping, import procedures, and required documentation.',
+      adv_6_title: 'Continuous Support',
+      adv_6_desc: 'Support team available via WhatsApp anytime. Regular updates and continuous improvements based on your feedback.',
+      cta_label: 'Get Started',
+      cta_title: 'Ready to Manage Your Showroom Like a Pro?',
+      cta_desc: 'Contact us today via WhatsApp to get your copy of Showroom Drive and start transforming your showroom into a complete digital management experience.',
+      cta_btn_1: 'Contact via WhatsApp',
+      cta_btn_2: 'Send an Email',
+      footer_desc: 'The first car showroom management system in Algeria. Carefully designed to meet showroom owners\' needs.',
+      footer_links: 'Quick Links',
+      footer_contact: 'Contact Us',
+      footer_rights: 'All rights reserved.',
+      wa_msg: 'Hello, I\'m interested in Showroom Drive for managing my showroom. I\'d like to get more information.',
+    }
+  };
+
+  let currentLang = 'ar';
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    const t = translations[lang];
+    const isRTL = lang === 'ar';
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
+
+    // Update all translatable elements
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key]) el.textContent = t[key];
+    });
+
+    // Update WhatsApp links with localized message
+    const waMsg = encodeURIComponent(t.wa_msg || '');
+    document.querySelectorAll('a[href*="wa.me"]').forEach(a => {
+      a.href = 'https://wa.me/213558088314?text=' + waMsg;
+    });
+
+    // Update active lang button
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+  }
+
+  // Language button listeners
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+  });
+
+  // ── Navbar scroll ──────────────────────────────────────────────────
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  // ── Mobile menu ────────────────────────────────────────────────────
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => navLinks.classList.remove('open'));
+  });
+
+  // ── Scroll animations ─────────────────────────────────────────────
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+  // ── Smooth scroll ─────────────────────────────────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+})();
+</script>
+
+</body>
+</html>
