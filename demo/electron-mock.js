@@ -231,14 +231,29 @@
     selectImages: async () => { await delay(); return []; },
 
     // ── SEARCH ───────────────────────────────────────────────
+    // FIXED: was returning { cars, customers, sales } object but the UI calls
+    // .map() directly on the result expecting a flat array where each item
+    // has a _type field → was crashing with "d.map is not a function" → white screen.
     globalSearch: async (query) => {
       await delay();
       const q = query.toLowerCase();
-      return {
-        cars: _cars.filter(c => `${c.make} ${c.model} ${c.chassisNumber}`.toLowerCase().includes(q)).slice(0, 5),
-        customers: _customers.filter(c => `${c.fullName} ${c.phone}`.toLowerCase().includes(q)).slice(0, 5),
-        sales: _sales.filter(s => `${s.customerName} ${s.carId}`.toLowerCase().includes(q)).slice(0, 5),
-      };
+      const cars = _cars
+        .filter(c => `${c.make} ${c.model} ${c.chassisNumber}`.toLowerCase().includes(q))
+        .slice(0, 5)
+        .map(c => ({ ...c, _type: 'car' }));
+      const customers = _customers
+        .filter(c => `${c.fullName} ${c.phone}`.toLowerCase().includes(q))
+        .slice(0, 5)
+        .map(c => ({ ...c, _type: 'customer' }));
+      const sales = _sales
+        .filter(s => `${s.customerName} ${s.carId}`.toLowerCase().includes(q))
+        .slice(0, 5)
+        .map(s => ({ ...s, _type: 'sale' }));
+      const imports = _imports
+        .filter(o => `${o.make} ${o.carModel} ${o.vin}`.toLowerCase().includes(q))
+        .slice(0, 5)
+        .map(o => ({ ...o, _type: 'import_order' }));
+      return [...cars, ...customers, ...sales, ...imports];
     },
 
     // ── EXPORT (limited in demo) ─────────────────────────────
