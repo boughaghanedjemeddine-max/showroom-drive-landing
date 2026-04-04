@@ -1,0 +1,43 @@
+[build]
+  publish = "."
+
+# ── Landing page ──────────────────────────────────────────────────────────────
+[[redirects]]
+  from = "/"
+  to = "/index.html"
+  status = 200
+
+# ── Demo SPA : redirect all app routes to the demo shell ─────────────────────
+# The React app resets the URL to "/" on load (via history.replaceState),
+# so after the first load every navigation is handled client-side.
+# These rules only fire on a hard refresh or direct URL entry.
+[[redirects]]
+  from = "/cars"
+  to = "/demo/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/sales"
+  to = "/demo/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/import-orders"
+  to = "/demo/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/customers"
+  to = "/demo/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/settings"
+  to = "/demo/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
